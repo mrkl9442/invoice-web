@@ -1,19 +1,10 @@
-import { Footer } from '@/components/layout/footer'
-import { Header } from '@/components/layout/header'
-import { CTASection } from '@/components/sections/cta'
-import { FeaturesSection } from '@/components/sections/features'
-import { HeroSection } from '@/components/sections/hero'
+import { redirect } from 'next/navigation'
 
-export default function Home() {
-  return (
-    <div className="flex min-h-screen flex-col">
-      <Header />
-      <main className="flex-1">
-        <HeroSection />
-        <FeaturesSection />
-        <CTASection />
-      </main>
-      <Footer />
-    </div>
-  )
+/**
+ * 루트 경로 접근 시 견적서 목록 페이지로 리다이렉트
+ * - 작성자: /invoices 로 이동
+ * - 클라이언트: 공유받은 /invoice/[id] 링크로 직접 접근
+ */
+export default function RootPage() {
+  redirect('/invoices')
 }
