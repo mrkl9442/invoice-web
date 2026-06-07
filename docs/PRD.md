@@ -126,26 +126,28 @@
 
 ## 데이터 모델
 
-Notion이 단일 데이터 소스이므로 별도 DB는 없습니다. Notion API 응답을 내부 타입으로 파싱하여 사용합니다.
+Notion이 단일 데이터 소스입니다. 견적서(Invoices)와 품목(Items)은 **별도의 두 데이터베이스**이며 relation으로 연결됩니다. Notion API 응답을 내부 타입으로 파싱하여 사용합니다.
 
-### Invoice (견적서 - Notion 페이지 파싱 결과)
+> 실제 Notion DB 구조 기준으로 정리되었습니다.
+> 부가세는 적용하지 않으며(`총금액`을 최종 총액으로 사용), 공급자 정보는 Notion에 없고 환경변수에서 주입합니다.
 
-| 필드          | 설명                         | 타입/관계       |
-| ------------- | ---------------------------- | --------------- |
-| id            | Notion 페이지 고유 ID        | string (UUID)   |
-| invoiceNumber | 견적 번호                    | string          |
-| createdAt     | 작성일                       | Date            |
-| expiresAt     | 유효기간                     | Date            |
-| status        | 견적 상태 (검토중/승인/거절) | enum            |
-| supplier      | 공급자 정보                  | → Supplier      |
-| client        | 클라이언트 정보              | → Client        |
-| items         | 품목 리스트                  | → InvoiceItem[] |
-| subtotal      | 소계                         | number          |
-| tax           | 부가세                       | number          |
-| total         | 총액                         | number          |
-| note          | 비고                         | string          |
+### Invoice (견적서 - Notion Invoices DB 페이지 파싱 결과)
 
-### Supplier (공급자 정보 - 환경변수 또는 Notion 속성)
+| 필드          | 설명                       | 타입/관계 / Notion 컬럼      |
+| ------------- | -------------------------- | ---------------------------- |
+| id            | Notion 페이지 고유 ID      | string (UUID)                |
+| invoiceNumber | 견적 번호                  | string / `견적서번호`(title) |
+| createdAt     | 작성일                     | Date / `발행일`(date)        |
+| expiresAt     | 유효기간                   | Date / `유효기간`(date)      |
+| status        | 견적 상태 (대기/승인/거절) | enum / `상태`(select)        |
+| supplier      | 공급자 정보 (환경변수)     | → Supplier                   |
+| client        | 클라이언트 정보            | → Client                     |
+| items         | 품목 리스트 (relation)     | → InvoiceItem[] / `항목`     |
+| total         | 총액 (부가세 미적용)       | number / `총금액`            |
+
+### Supplier (공급자 정보 - 환경변수에서 주입)
+
+Notion DB에 없으므로 환경변수(`SUPPLIER_*`)에서 주입합니다.
 
 | 필드           | 설명           | 타입/관계 |
 | -------------- | -------------- | --------- |
@@ -157,21 +159,21 @@ Notion이 단일 데이터 소스이므로 별도 DB는 없습니다. Notion API
 
 ### Client (클라이언트 정보 - Notion 속성)
 
-| 필드         | 설명             | 타입/관계 |
-| ------------ | ---------------- | --------- |
-| name         | 회사명 또는 성명 | string    |
-| contactName  | 담당자명         | string    |
-| contactEmail | 이메일           | string    |
+Notion Invoices DB에는 `클라이언트명`(단일 텍스트)만 존재합니다.
 
-### InvoiceItem (품목 - Notion 하위 블록 또는 속성)
+| 필드 | 설명             | 타입/관계 / Notion 컬럼 |
+| ---- | ---------------- | ----------------------- |
+| name | 회사명 또는 성명 | string / `클라이언트명` |
 
-| 필드      | 설명               | 타입/관계 |
-| --------- | ------------------ | --------- |
-| id        | 항목 순번          | number    |
-| name      | 품명               | string    |
-| quantity  | 수량               | number    |
-| unitPrice | 단가               | number    |
-| amount    | 금액 (수량 x 단가) | number    |
+### InvoiceItem (품목 - Notion Items DB 페이지, relation 연결)
+
+| 필드      | 설명               | 타입/관계 / Notion 컬럼  |
+| --------- | ------------------ | ------------------------ |
+| id        | 항목 순번          | number                   |
+| name      | 품명               | string / `항목명`(title) |
+| quantity  | 수량               | number / `수량`          |
+| unitPrice | 단가               | number / `단가`          |
+| amount    | 금액 (수량 x 단가) | number / `금액`          |
 
 ---
 
