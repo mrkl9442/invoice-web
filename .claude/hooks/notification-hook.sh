@@ -33,13 +33,26 @@ echo "DEBUG: PROJECT_NAME = '$PROJECT_NAME'" >&2
 echo "DEBUG: TIMESTAMP = '$TIMESTAMP'" >&2
 
 # JSON payload 생성
-PAYLOAD=$(printf '{"channel": "#claude-code", "username": "Claude Code", "text": "🔔 권한 요청 알림\n\n프로젝트: %s\n상태: %s\n시간: %s\n\nClaude Code에서 알림이 도착했습니다.", "icon_emoji": ":bell:"}' "$PROJECT_NAME" "$MESSAGE" "$TIMESTAMP")
+# 한글이 Windows 셸→네이티브 curl.exe 인자 변환(CP949) 경로에서 깨지는 것을 막기 위해,
+# jq 필터를 임시 파일(UTF-8)로 읽고 -a(ascii-output)로 \uXXXX 이스케이프한 순수 ASCII JSON을 만든다.
+JQ_FILTER=$(mktemp)
+cat > "$JQ_FILTER" <<'JQ'
+{channel:"#claude-code", username:"Claude Code", icon_emoji:":bell:",
+ text:("🔔 권한 요청 알림\n\n프로젝트: \($project)\n상태: \($message)\n시간: \($ts)\n\nClaude Code에서 알림이 도착했습니다.")}
+JQ
+PAYLOAD=$(jq -n -a -c \
+  --arg project "$PROJECT_NAME" \
+  --arg message "$MESSAGE" \
+  --arg ts "$TIMESTAMP" \
+  -f "$JQ_FILTER")
+rm -f "$JQ_FILTER"
 
 echo "DEBUG: PAYLOAD = '$PAYLOAD'" >&2
 
-# Slack으로 알림 전송
+# Slack으로 알림 전송 (Method B: application/json + ASCII 본문)
 curl -X POST \
-  --data-urlencode "payload=$PAYLOAD" \
+  -H "Content-Type: application/json; charset=utf-8" \
+  --data-binary "$PAYLOAD" \
   "$SLACK_WEBHOOK_URL" > /dev/null 2>&1
 
 # 성공 여부 확인
