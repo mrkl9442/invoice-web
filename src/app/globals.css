@@ -120,3 +120,30 @@
     @apply bg-background text-foreground;
   }
 }
+
+/* ─────────────────────────────────────────────
+ * 인쇄(PDF) 스타일 베이스
+ * - `.no-print`: 인쇄/PDF 출력 시 숨길 요소 (헤더, 액션 버튼 등)
+ * - `.print-area`: 인쇄 대상 영역 (여백/배경 보정)
+ * 실제 PDF 생성(html2canvas + jsPDF)은 Phase 3(Task 008)에서 연동합니다.
+ * ───────────────────────────────────────────── */
+@media print {
+  .no-print {
+    display: none !important;
+  }
+
+  body {
+    background: #fff;
+  }
+
+  .print-area {
+    margin: 0;
+    padding: 0;
+    box-shadow: none !important;
+  }
+
+  /* 인쇄 시 페이지 내부에서 섹션이 잘리지 않도록 보정 */
+  .print-avoid-break {
+    break-inside: avoid;
+  }
+}

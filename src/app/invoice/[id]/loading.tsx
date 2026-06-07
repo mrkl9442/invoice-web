@@ -42,10 +42,8 @@ export default function Loading() {
           ))}
         </div>
 
-        {/* 합계 영역 (소계 / 부가세 / 총액) */}
+        {/* 합계 영역 (총액, 부가세 미적용) */}
         <div className="mt-6 flex flex-col items-end space-y-2">
-          <Skeleton className="h-4 w-40" />
-          <Skeleton className="h-4 w-40" />
           <Skeleton className="h-6 w-48" />
         </div>
 
