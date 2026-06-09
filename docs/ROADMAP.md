@@ -218,7 +218,7 @@ Notion API 연동, 데이터 파싱/변환, 금액 계산(품목 금액 합계 =
   - 다크모드/인쇄 모드 시각 품질 점검
   - Playwright MCP로 UX/접근성 E2E 테스트 (키보드 내비게이션, 로딩 스켈레톤/토스트 노출, OG 태그 메타 확인, 다크모드/인쇄 모드 스크린샷 검증)
 
-- **Task 012: 성능 최적화 및 Vercel 배포**
+- **Task 012: 성능 최적화 및 Vercel 배포** ✅ - 완료 (See: `/tasks/012-performance-vercel-deploy.md`)
   - Notion 조회 캐싱/재검증 전략 최종 튜닝 및 번들 최적화
   - 환경변수(Vercel) 설정 및 프로덕션 빌드 검증 (`npm run check-all`, `npm run build`)
   - Vercel 배포 파이프라인 구성 및 도메인 연결
