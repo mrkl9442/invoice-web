@@ -1,56 +1,108 @@
 import { Container } from '@/components/layout/container'
 import { Skeleton } from '@/components/ui/skeleton'
+import { Separator } from '@/components/ui/separator'
 
 /**
  * 견적서 상세 페이지 로딩 스켈레톤
- * - Notion 데이터 조회(F001) 대기 중 표시되는 골격 UI
- * - 메타 정보 / 공급자·클라이언트 정보 / 품목 테이블 / 합계 영역 자리 표시
+ *
+ * 실제 InvoiceDetail 레이아웃과 정합:
+ * - 상단: InvoiceMeta(견적번호·상태·날짜) + InvoiceActions(PDF·링크복사)
+ * - Separator
+ * - 거래 당사자(공급자 / 클라이언트) 2열 그리드 (md:grid-cols-2)
+ * - 품목 테이블 (헤더 + 데이터 행)
+ * - 총액 요약 (우측 정렬)
  */
 export default function Loading() {
   return (
-    <main className="min-h-screen py-8">
+    <main className="min-h-screen">
       <Container size="md">
-        {/* 메타 정보 영역 (견적 번호 / 작성일 / 상태 배지) */}
-        <div className="flex items-start justify-between">
-          <div className="space-y-2">
-            <Skeleton className="h-8 w-48" />
-            <Skeleton className="h-4 w-32" />
+        <div className="space-y-8 py-8">
+          {/* 상단: 메타 정보 + 액션 버튼 */}
+          <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+            {/* InvoiceMeta: 견적번호 + 상태 배지 + 날짜 */}
+            <div className="space-y-4">
+              <div className="flex flex-wrap items-center gap-3">
+                <Skeleton className="h-9 w-36" />
+                <Skeleton className="h-5 w-16 rounded-full" />
+              </div>
+              <div className="flex flex-wrap gap-6">
+                <Skeleton className="h-4 w-32" />
+                <Skeleton className="h-4 w-32" />
+              </div>
+            </div>
+
+            {/* InvoiceActions: PDF 다운로드 + 링크 복사 */}
+            <div className="flex shrink-0 items-center gap-2">
+              <Skeleton className="h-9 w-32 rounded-md" />
+              <Skeleton className="h-9 w-24 rounded-md" />
+            </div>
           </div>
-          <Skeleton className="h-6 w-20 rounded-full" />
-        </div>
 
-        {/* 공급자 / 클라이언트 정보 영역 */}
-        <div className="mt-8 grid grid-cols-1 gap-6 sm:grid-cols-2">
-          <div className="space-y-3">
-            <Skeleton className="h-5 w-24" />
-            <Skeleton className="h-4 w-full" />
-            <Skeleton className="h-4 w-3/4" />
-            <Skeleton className="h-4 w-2/3" />
+          <Separator />
+
+          {/* 거래 당사자 정보: 데스크톱 2열, 모바일 1열 */}
+          <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
+            {/* 공급자 섹션 */}
+            <div className="space-y-3">
+              <Skeleton className="h-4 w-20" />
+              <div className="space-y-2">
+                <Skeleton className="h-4 w-48" />
+                <Skeleton className="h-4 w-36" />
+                <Skeleton className="h-4 w-56" />
+              </div>
+            </div>
+            {/* 클라이언트 섹션 */}
+            <div className="space-y-3">
+              <Skeleton className="h-4 w-24" />
+              <div className="space-y-2">
+                <Skeleton className="h-4 w-40" />
+                <Skeleton className="h-4 w-32" />
+              </div>
+            </div>
           </div>
-          <div className="space-y-3">
-            <Skeleton className="h-5 w-24" />
-            <Skeleton className="h-4 w-full" />
-            <Skeleton className="h-4 w-3/4" />
+
+          {/* 품목 테이블 */}
+          <div className="overflow-hidden rounded-xl border">
+            {/* 헤더 행 */}
+            <div className="border-b px-4 py-3">
+              <div className="flex items-center gap-4">
+                <Skeleton className="h-4 flex-1" />
+                <Skeleton className="h-4 w-12" />
+                <Skeleton className="h-4 w-20" />
+                <Skeleton className="h-4 w-24" />
+              </div>
+            </div>
+            {/* 품목 데이터 행 3개 */}
+            {Array.from({ length: 3 }).map((_, index) => (
+              <div
+                key={index}
+                className="flex items-center gap-4 border-b px-4 py-4 last:border-b-0"
+              >
+                <Skeleton className="h-4 flex-1" />
+                <Skeleton className="h-4 w-12" />
+                <Skeleton className="h-4 w-20" />
+                <Skeleton className="h-4 w-24" />
+              </div>
+            ))}
           </div>
-        </div>
 
-        {/* 품목 테이블 영역 */}
-        <div className="mt-8 space-y-3">
-          <Skeleton className="h-10 w-full" />
-          {Array.from({ length: 4 }).map((_, index) => (
-            <Skeleton key={index} className="h-8 w-full" />
-          ))}
-        </div>
-
-        {/* 합계 영역 (총액, 부가세 미적용) */}
-        <div className="mt-6 flex flex-col items-end space-y-2">
-          <Skeleton className="h-6 w-48" />
-        </div>
-
-        {/* 액션 버튼 영역 (PDF 다운로드 / 링크 복사) */}
-        <div className="mt-8 flex gap-3">
-          <Skeleton className="h-10 w-36" />
-          <Skeleton className="h-10 w-32" />
+          {/* 총액 요약: 우측 정렬 */}
+          <div className="flex justify-end">
+            <div className="w-64 space-y-2">
+              <div className="flex justify-between">
+                <Skeleton className="h-4 w-16" />
+                <Skeleton className="h-4 w-24" />
+              </div>
+              <div className="flex justify-between">
+                <Skeleton className="h-4 w-12" />
+                <Skeleton className="h-4 w-20" />
+              </div>
+              <div className="flex justify-between pt-1">
+                <Skeleton className="h-5 w-16" />
+                <Skeleton className="h-5 w-28" />
+              </div>
+            </div>
+          </div>
         </div>
       </Container>
     </main>

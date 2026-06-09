@@ -13,16 +13,24 @@ import { cn } from '@/lib/utils'
 
 interface InvoiceRowActionsProps {
   invoiceId: string
+  /** 스크린리더용 aria-label 조합에 사용 (예: "견적서 INV-001 링크 복사") */
+  invoiceNumber?: string
   className?: string
 }
 
 export function InvoiceRowActions({
   invoiceId,
+  invoiceNumber,
   className,
 }: InvoiceRowActionsProps) {
+  // 견적 번호가 있으면 더 구체적인 스크린리더 레이블 제공
+  const ariaLabel = invoiceNumber
+    ? `견적서 ${invoiceNumber} 링크 복사`
+    : '견적서 링크 복사'
+
   return (
     <div className={cn('flex items-center', className)}>
-      <CopyLinkButton invoiceId={invoiceId} iconOnly />
+      <CopyLinkButton invoiceId={invoiceId} iconOnly ariaLabel={ariaLabel} />
     </div>
   )
 }

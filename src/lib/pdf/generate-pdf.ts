@@ -13,8 +13,6 @@
  * html2canvas-pro는 동일 API를 유지하면서 이 색상 함수들을 지원합니다.
  */
 
-import { jsPDF } from 'jspdf'
-
 /**
  * 대상 요소를 A4 PDF로 변환하여 다운로드합니다.
  *
@@ -26,8 +24,11 @@ export async function generateInvoicePdf(
   element: HTMLElement,
   fileName: string
 ): Promise<void> {
-  // html2canvas-pro는 클라이언트 전용 — 동적 import로 로드
-  const { default: html2canvas } = await import('html2canvas-pro')
+  // 브라우저 전용 라이브러리 — 동적 import로 로드하여 서버 번들에서 분리
+  const [{ default: html2canvas }, { jsPDF }] = await Promise.all([
+    import('html2canvas-pro'),
+    import('jspdf'),
+  ])
 
   const canvas = await html2canvas(element, {
     scale: 2, // 고해상도 캡처

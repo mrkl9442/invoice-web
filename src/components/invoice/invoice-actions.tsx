@@ -64,7 +64,7 @@ export function InvoiceActions({
 
   return (
     <div
-      className={cn('no-print flex items-center gap-2', className)}
+      className={cn('no-print flex items-center gap-2 print:hidden', className)}
       role="group"
       aria-label="견적서 액션"
     >

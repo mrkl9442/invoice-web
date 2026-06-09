@@ -64,6 +64,12 @@ interface CopyLinkButtonProps {
   iconOnly?: boolean
   /** 버튼 라벨 (기본: "링크 복사") */
   label?: string
+  /**
+   * 스크린리더용 aria-label 오버라이드
+   * - iconOnly 모드에서는 시각적 텍스트가 없으므로 필수적으로 활용
+   * - 미설정 시 iconOnly: "견적서 링크 복사", 일반: label 값 사용
+   */
+  ariaLabel?: string
   className?: string
 }
 
@@ -73,6 +79,7 @@ export function CopyLinkButton({
   size = 'sm',
   iconOnly = false,
   label = '링크 복사',
+  ariaLabel,
   className,
 }: CopyLinkButtonProps) {
   const [copied, setCopied] = useState(false)
@@ -104,7 +111,7 @@ export function CopyLinkButton({
         variant="ghost"
         size="icon"
         className={cn('size-8', className)}
-        aria-label={`견적서 링크 복사`}
+        aria-label={ariaLabel ?? '견적서 링크 복사'}
         onClick={handleCopy}
       >
         <Icon className="size-4" aria-hidden="true" />
@@ -118,7 +125,7 @@ export function CopyLinkButton({
       variant={variant}
       size={size}
       className={className}
-      aria-label={label}
+      aria-label={ariaLabel ?? label}
       onClick={handleCopy}
     >
       <Icon className="size-4" aria-hidden="true" />

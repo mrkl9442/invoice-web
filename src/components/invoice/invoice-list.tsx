@@ -115,7 +115,10 @@ export function InvoiceList({ invoices }: InvoiceListProps) {
                   </TableCell>
                   {/* 액션 셀: 이벤트 전파 방지는 InvoiceRowActions 내부에서 처리 */}
                   <TableCell className="pr-6 text-right">
-                    <InvoiceRowActions invoiceId={invoice.id} />
+                    <InvoiceRowActions
+                      invoiceId={invoice.id}
+                      invoiceNumber={invoice.invoiceNumber}
+                    />
                   </TableCell>
                 </TableRow>
               ))}
@@ -169,7 +172,10 @@ export function InvoiceList({ invoices }: InvoiceListProps) {
 
               {/* 카드 하단: 액션 영역 (링크 영역과 분리) */}
               <div className="border-t px-5 py-2">
-                <InvoiceRowActions invoiceId={invoice.id} />
+                <InvoiceRowActions
+                  invoiceId={invoice.id}
+                  invoiceNumber={invoice.invoiceNumber}
+                />
               </div>
             </Card>
           </div>

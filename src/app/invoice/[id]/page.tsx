@@ -4,10 +4,11 @@ import { cache } from 'react'
 
 import { InvoiceDetail } from '@/components/invoice/invoice-detail'
 import { getInvoice, isInvoiceNotFoundError } from '@/lib/notion'
+import { clientEnv } from '@/lib/env'
 
 /**
  * ISR 재검증 주기 (초)
- * Notion 데이터가 자주 바뀌지 않으므로 60초 캐싱 후 재검증합니다.
+ * 상세 페이지는 승인 상태 변경 등이 발생할 수 있으므로 60초마다 재검증합니다.
  */
 export const revalidate = 60
 
@@ -28,11 +29,24 @@ export async function generateMetadata({
 }: InvoicePageProps): Promise<Metadata> {
   const { id } = await params
 
+  /** 사이트 베이스 URL (OG url 조합용) */
+  const baseUrl =
+    clientEnv.NEXT_PUBLIC_BASE_URL ?? 'https://invoice.example.com'
+
   try {
     const invoice = await getInvoiceCached(id)
+    const title = `견적서 ${invoice.invoiceNumber}`
+    const description = `${invoice.client.name} 견적서 — 상세 내용을 확인하고 PDF로 다운로드할 수 있습니다.`
+
     return {
-      title: `견적서 ${invoice.invoiceNumber}`,
-      description: `${invoice.client.name} 견적서 — 상세 내용을 확인하고 PDF로 다운로드할 수 있습니다.`,
+      title,
+      description,
+      openGraph: {
+        title,
+        description,
+        url: `${baseUrl}/invoice/${id}`,
+        type: 'website',
+      },
     }
   } catch {
     // 조회 실패 시 기본 메타데이터 (본문에서 notFound/error 분기 처리)

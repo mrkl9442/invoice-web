@@ -14,7 +14,7 @@ import { ThemeToggle } from '@/components/theme-toggle'
 export function SiteHeader() {
   return (
     <header
-      className="no-print bg-background/95 supports-[backdrop-filter]:bg-background/60 sticky top-0 z-50 border-b backdrop-blur"
+      className="no-print bg-background/95 supports-[backdrop-filter]:bg-background/60 sticky top-0 z-50 border-b backdrop-blur print:hidden"
       role="banner"
     >
       <Container size="md">
