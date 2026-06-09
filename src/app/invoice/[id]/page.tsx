@@ -1,45 +1,75 @@
 import type { Metadata } from 'next'
 import { notFound } from 'next/navigation'
+import { cache } from 'react'
 
 import { InvoiceDetail } from '@/components/invoice/invoice-detail'
-import { getMockInvoice } from '@/lib/mock/invoice'
+import { getInvoice, isInvoiceNotFoundError } from '@/lib/notion'
+
+/**
+ * ISR 재검증 주기 (초)
+ * Notion 데이터가 자주 바뀌지 않으므로 60초 캐싱 후 재검증합니다.
+ */
+export const revalidate = 60
 
 interface InvoicePageProps {
   params: Promise<{ id: string }>
 }
 
+/**
+ * 요청 단위 견적서 조회 (중복 호출 방지)
+ *
+ * `generateMetadata`와 페이지 본문이 같은 요청에서 동일 견적서를 조회하므로
+ * React `cache()`로 감싸 Notion API 호출을 1회로 dedupe합니다.
+ */
+const getInvoiceCached = cache(getInvoice)
+
 export async function generateMetadata({
   params,
 }: InvoicePageProps): Promise<Metadata> {
   const { id } = await params
-  const invoice = getMockInvoice(id)
 
-  if (!invoice) {
+  try {
+    const invoice = await getInvoiceCached(id)
+    return {
+      title: `견적서 ${invoice.invoiceNumber}`,
+      description: `${invoice.client.name} 견적서 — 상세 내용을 확인하고 PDF로 다운로드할 수 있습니다.`,
+    }
+  } catch {
+    // 조회 실패 시 기본 메타데이터 (본문에서 notFound/error 분기 처리)
     return {
       title: '견적서를 찾을 수 없습니다',
     }
-  }
-
-  return {
-    title: `견적서 ${invoice.invoiceNumber}`,
-    description: `${invoice.client.name} 견적서 — 상세 내용을 확인하고 PDF로 다운로드할 수 있습니다.`,
   }
 }
 
 /**
  * 견적서 상세 페이지
  * - 공개 접근 가능 (인증 불필요)
- * - 견적서 데이터 조회 (F001, 현재는 더미 데이터 / Phase 3에서 Notion 연동)
+ * - Notion API로 페이지 ID 기반 견적서 데이터 조회 (F001)
  * - 견적서 내용 웹 렌더링 (F002, F011)
- * - PDF 다운로드 / 공유 링크 복사 버튼 배치 (F003, F005, 동작은 Phase 3)
+ * - PDF 다운로드 / 공유 링크 복사 (F003, F005)
  */
+const UUID_REGEX =
+  /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
+
 export default async function InvoicePage({ params }: InvoicePageProps) {
   const { id } = await params
-  const invoice = getMockInvoice(id)
 
-  // 존재하지 않는 견적서 ID → not-found 화면 (F010)
-  if (!invoice) {
+  // UUID 형식이 아니면 Notion API 호출 없이 바로 not-found
+  if (!UUID_REGEX.test(id)) {
     notFound()
+  }
+
+  let invoice
+  try {
+    invoice = await getInvoiceCached(id)
+  } catch (error) {
+    // 존재하지 않는 견적서 ID → not-found 화면 (F010)
+    if (isInvoiceNotFoundError(error)) {
+      notFound()
+    }
+    // 그 외(Notion API 오류 등)는 error.tsx로 전파 (F010)
+    throw error
   }
 
   return (

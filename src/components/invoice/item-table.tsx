@@ -31,17 +31,30 @@ export function ItemTable({ items }: ItemTableProps) {
       <CardContent className="px-0 pb-0">
         <Table aria-label="견적서 품목 목록">
           <TableHeader>
-            <TableRow>
-              <TableHead scope="col" className="pl-6">
+            {/* 헤더 행: hover 없이 배경 고정 */}
+            <TableRow className="hover:bg-transparent">
+              <TableHead
+                scope="col"
+                className="text-muted-foreground pl-6 text-xs font-medium tracking-wide uppercase"
+              >
                 품명
               </TableHead>
-              <TableHead scope="col" className="text-right">
+              <TableHead
+                scope="col"
+                className="text-muted-foreground text-right text-xs font-medium tracking-wide uppercase"
+              >
                 수량
               </TableHead>
-              <TableHead scope="col" className="text-right">
+              <TableHead
+                scope="col"
+                className="text-muted-foreground text-right text-xs font-medium tracking-wide uppercase"
+              >
                 단가
               </TableHead>
-              <TableHead scope="col" className="pr-6 text-right">
+              <TableHead
+                scope="col"
+                className="text-muted-foreground pr-6 text-right text-xs font-medium tracking-wide uppercase"
+              >
                 금액
               </TableHead>
             </TableRow>
@@ -59,14 +72,18 @@ export function ItemTable({ items }: ItemTableProps) {
               </TableRow>
             ) : (
               items.map(item => (
-                <TableRow key={item.id}>
+                /* 품목 행: 부드러운 hover 배경 전환 */
+                <TableRow
+                  key={item.id}
+                  className="hover:bg-muted/50 transition-colors"
+                >
                   <TableCell className="pl-6 font-medium">
                     {item.name}
                   </TableCell>
                   <TableCell className="text-right tabular-nums">
                     {item.quantity}
                   </TableCell>
-                  <TableCell className="text-right tabular-nums">
+                  <TableCell className="text-muted-foreground text-right tabular-nums">
                     {formatCurrency(item.unitPrice)}
                   </TableCell>
                   <TableCell className="pr-6 text-right font-medium tabular-nums">

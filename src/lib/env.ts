@@ -73,3 +73,56 @@ export const clientEnv = clientEnvSchema.parse({
 
 export type ServerEnv = z.infer<typeof serverEnvSchema>
 export type ClientEnv = z.infer<typeof clientEnvSchema>
+
+// ─────────────────────────────────────────────
+// 런타임 환경변수 접근자 (Task 006: Notion API 연동)
+// ─────────────────────────────────────────────
+
+/**
+ * Notion 설정 값 타입
+ * 런타임에 반드시 존재해야 하는 Notion 환경변수를 담습니다.
+ */
+export interface NotionConfig {
+  /** Notion Integration API 키 */
+  apiKey: string
+  /**
+   * Invoices 데이터베이스 ID (Notion URL 기반 레거시 형식)
+   *
+   * 주의: v5 SDK에서 databases.query는 dataSources.query로 변경됨.
+   * 이 ID는 notion.search() 기반 DB 탐색의 폴백 참조용으로 활용됩니다.
+   * 실제 dataSources.query에는 notion.search()로 찾은 data_source_id를 사용합니다.
+   */
+  databaseId: string
+}
+
+/**
+ * Notion 설정 접근자 (런타임 전용)
+ *
+ * 환경변수 스키마는 빌드 보호를 위해 optional로 유지하지만,
+ * 실제 API 호출 시점에 이 함수를 통해 누락된 값을 즉시 감지합니다.
+ *
+ * @throws {Error} NOTION_API_KEY 또는 NOTION_DATABASE_ID가 설정되지 않은 경우
+ *
+ * @example
+ * const { apiKey, databaseId } = getNotionConfig()
+ */
+export function getNotionConfig(): NotionConfig {
+  const apiKey = serverEnv.NOTION_API_KEY
+  const databaseId = serverEnv.NOTION_DATABASE_ID
+
+  if (!apiKey) {
+    throw new Error(
+      'NOTION_API_KEY 환경변수가 설정되지 않았습니다. ' +
+        '.env.local에 Notion Integration 토큰을 추가하세요.'
+    )
+  }
+
+  if (!databaseId) {
+    throw new Error(
+      'NOTION_DATABASE_ID 환경변수가 설정되지 않았습니다. ' +
+        '.env.local에 Invoices 데이터베이스 ID를 추가하세요.'
+    )
+  }
+
+  return { apiKey, databaseId }
+}

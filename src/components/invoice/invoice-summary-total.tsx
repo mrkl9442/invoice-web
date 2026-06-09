@@ -6,7 +6,7 @@
  */
 
 import { formatCurrency } from '@/lib/format'
-import { Separator } from '@/components/ui/separator'
+import { Card, CardContent } from '@/components/ui/card'
 
 interface InvoiceSummaryTotalProps {
   total: number
@@ -14,18 +14,20 @@ interface InvoiceSummaryTotalProps {
 
 export function InvoiceSummaryTotal({ total }: InvoiceSummaryTotalProps) {
   return (
-    <div className="print-avoid-break bg-card rounded-xl border p-6 shadow-sm">
-      <Separator className="mb-4" />
-      {/* 총액 행 */}
-      <div className="flex items-center justify-between">
-        <span className="text-foreground text-base font-semibold">총액</span>
-        <span
-          className="text-foreground text-2xl font-bold tabular-nums"
-          aria-label={`총액 ${formatCurrency(total)}`}
-        >
-          {formatCurrency(total)}
-        </span>
-      </div>
-    </div>
+    /* 모든 섹션 카드와 동일한 rounded-xl/border/shadow-sm/패딩 규칙 적용 */
+    <Card className="print-avoid-break">
+      <CardContent>
+        {/* 총액 행 */}
+        <div className="flex items-center justify-between">
+          <span className="text-foreground text-base font-semibold">총액</span>
+          <span
+            className="text-foreground text-2xl font-bold tabular-nums"
+            aria-label={`총액 ${formatCurrency(total)}`}
+          >
+            {formatCurrency(total)}
+          </span>
+        </div>
+      </CardContent>
+    </Card>
   )
 }

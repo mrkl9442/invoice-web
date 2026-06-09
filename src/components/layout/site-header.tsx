@@ -17,13 +17,13 @@ export function SiteHeader() {
       className="no-print bg-background/95 supports-[backdrop-filter]:bg-background/60 sticky top-0 z-50 border-b backdrop-blur"
       role="banner"
     >
-      <Container>
+      <Container size="md">
         <div className="flex h-14 items-center justify-between">
           {/* 로고 및 서비스명 */}
           <nav aria-label="주 내비게이션">
             <Link
               href="/invoices"
-              className="text-foreground hover:text-primary flex items-center gap-2 font-semibold transition-colors"
+              className="text-foreground hover:text-muted-foreground focus-visible:ring-ring flex items-center gap-2 rounded-sm font-semibold transition-colors focus-visible:ring-2 focus-visible:outline-none"
             >
               <FileText className="size-5 shrink-0" aria-hidden="true" />
               <span className="text-sm sm:text-base">견적서 웹뷰어</span>

@@ -9,7 +9,7 @@ import { Skeleton } from '@/components/ui/skeleton'
 export default function Loading() {
   return (
     <main className="min-h-screen py-8">
-      <Container size="lg">
+      <Container size="md">
         {/* 페이지 제목 영역 */}
         <Skeleton className="h-8 w-40" />
 

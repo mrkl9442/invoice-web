@@ -35,6 +35,7 @@ export type {
   NotionNumberProperty,
   NotionDateProperty,
   NotionSelectProperty,
+  NotionStatusProperty,
   NotionCheckboxProperty,
   NotionEmailProperty,
   NotionPhoneNumberProperty,

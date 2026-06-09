@@ -2,13 +2,18 @@
  * Notion API 원시 응답 타입 정의
  *
  * @notionhq/client 패키지 없이 직접 정의한 Notion API 응답 구조 타입입니다.
- * Task 006(Notion API 연동)에서 @notionhq/client 설치 후 이 타입들을 패키지 타입과 연결합니다.
  *
- * 실제 Notion 데이터베이스 구조(CSV 확인 기준):
- * - Invoices DB: 견적서번호(title), 발행일(date), 상태(select), 유효기간(date),
- *   총금액(rollup 추정), 클라이언트명(rich_text), 항목(relation → Items DB)
- * - Items DB: 항목명(title), 금액(formula 추정), 단가(number), 수량(number),
- *   Invoices(relation → Invoices DB)
+ * [Task 006 실제 API 응답 확인 결과 보정]
+ * - Invoices DB: 견적서번호(title), 발행일(date), 상태(status ← select로 추정했으나 실제는 status 타입),
+ *   유효기간(date), 총금액(number ← rollup으로 추정했으나 실제는 number 타입),
+ *   클라이언트명(rich_text), 항목(relation → Items DB)
+ * - Items DB: 항목명(title), 금액(formula → number 결과 ← formula 타입 확정),
+ *   단가(number), 수량(number), Invoices(relation → Invoices DB)
+ *
+ * 주요 변경:
+ * 1. `상태`는 select가 아닌 status 타입 → NotionStatusProperty 추가
+ * 2. `총금액`은 rollup/formula가 아닌 number 타입 → NotionNumberProperty 사용
+ * 3. `금액`은 formula 타입(number 결과) → NotionFormulaProperty 사용 확정
  *
  * 참조: https://developers.notion.com/reference/page-object
  */
@@ -103,6 +108,17 @@ export interface NotionSelectProperty {
 }
 
 /**
+ * Notion status 속성 (select와 유사하지만 별도 타입)
+ *
+ * [Task 006 보정] Invoices DB의 `상태` 컬럼이 실제로는 status 타입임을 확인.
+ * Notion UI에서 "상태(Status)" 속성 유형은 select와 다르며, API 응답의 type 필드가 'status'로 옵니다.
+ */
+export interface NotionStatusProperty {
+  type: 'status'
+  status: NotionSelectOption | null
+}
+
+/**
  * Notion checkbox 속성
  */
 export interface NotionCheckboxProperty {
@@ -185,6 +201,7 @@ export type NotionPropertyValue =
   | NotionNumberProperty
   | NotionDateProperty
   | NotionSelectProperty
+  | NotionStatusProperty
   | NotionCheckboxProperty
   | NotionEmailProperty
   | NotionPhoneNumberProperty
@@ -210,18 +227,28 @@ export type NotionAmountProperty =
  * Notion 견적서 페이지의 properties 타입 (Invoices DB)
  *
  * 실제 Invoices 데이터베이스 컬럼과 1:1로 대응합니다.
+ *
+ * [Task 006 보정]
+ * - `상태`: select → status 타입으로 변경 (실제 API 응답 확인)
+ * - `총금액`: NotionAmountProperty(rollup/formula/number) → NotionNumberProperty로 변경 (실제 number 타입)
  */
 export interface NotionInvoicePageProperties {
   /** 견적 번호 (Notion title 속성) */
   견적서번호: NotionTitleProperty
   /** 발행일 */
   발행일: NotionDateProperty
-  /** 견적 상태 (대기 | 승인 | 거절) */
-  상태: NotionSelectProperty
+  /**
+   * 견적 상태 (대기 | 승인 | 거절)
+   * 실제 타입: status (Notion Status 속성 유형, select와 다름)
+   */
+  상태: NotionStatusProperty
   /** 견적 유효기간 */
   유효기간: NotionDateProperty
-  /** 총금액 (품목 금액 합계, 부가세 미적용) */
-  총금액: NotionAmountProperty
+  /**
+   * 총금액 (품목 금액 합계, 부가세 미적용)
+   * 실제 타입: number (rollup/formula로 추정했으나 실제 API에서 number로 확인)
+   */
+  총금액: NotionNumberProperty
   /** 클라이언트 회사명 */
   클라이언트명: NotionRichTextProperty
   /** 품목 relation (→ Items DB) */
@@ -236,12 +263,18 @@ export interface NotionInvoicePageProperties {
  * Notion 품목 페이지의 properties 타입 (Items DB)
  *
  * 실제 Items 데이터베이스 컬럼과 1:1로 대응합니다.
+ *
+ * [Task 006 보정]
+ * - `금액`: formula 타입으로 확정 (formula.type = 'number', formula.number = 단가 × 수량 결과)
  */
 export interface NotionItemPageProperties {
   /** 품명 (Notion title 속성) */
   항목명: NotionTitleProperty
-  /** 금액 (= 단가 × 수량) */
-  금액: NotionAmountProperty
+  /**
+   * 금액 (= 단가 × 수량)
+   * 실제 타입: formula (number 결과) — 단가 × 수량 계산식
+   */
+  금액: NotionFormulaProperty
   /** 단가 */
   단가: NotionNumberProperty
   /** 수량 */

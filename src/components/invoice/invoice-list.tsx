@@ -42,29 +42,58 @@ export function InvoiceList({ invoices }: InvoiceListProps) {
         <div className="overflow-hidden rounded-xl border">
           <Table aria-label="견적서 목록 테이블">
             <TableHeader>
+              {/* 헤더 행: hover 없이 배경 고정 */}
               <TableRow className="hover:bg-transparent">
-                <TableHead scope="col" className="pl-6">
+                <TableHead
+                  scope="col"
+                  className="text-muted-foreground pl-6 text-xs font-medium tracking-wide uppercase"
+                >
                   견적번호
                 </TableHead>
-                <TableHead scope="col">클라이언트명</TableHead>
-                <TableHead scope="col" className="text-right">
+                <TableHead
+                  scope="col"
+                  className="text-muted-foreground text-xs font-medium tracking-wide uppercase"
+                >
+                  클라이언트명
+                </TableHead>
+                <TableHead
+                  scope="col"
+                  className="text-muted-foreground text-right text-xs font-medium tracking-wide uppercase"
+                >
                   금액
                 </TableHead>
-                <TableHead scope="col">작성일</TableHead>
-                <TableHead scope="col">상태</TableHead>
-                <TableHead scope="col" className="pr-6 text-right">
+                <TableHead
+                  scope="col"
+                  className="text-muted-foreground text-xs font-medium tracking-wide uppercase"
+                >
+                  작성일
+                </TableHead>
+                <TableHead
+                  scope="col"
+                  className="text-muted-foreground text-xs font-medium tracking-wide uppercase"
+                >
+                  상태
+                </TableHead>
+                <TableHead
+                  scope="col"
+                  className="text-muted-foreground pr-6 text-right text-xs font-medium tracking-wide uppercase"
+                >
                   액션
                 </TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
               {invoices.map(invoice => (
-                <TableRow key={invoice.id} className="group cursor-pointer">
+                /* 행 hover: 부드러운 배경 전환 */
+                <TableRow
+                  key={invoice.id}
+                  className="group hover:bg-muted/50 cursor-pointer transition-colors"
+                >
                   {/* 견적번호 — Link로 감싸 접근성 확보 */}
                   <TableCell className="pl-6 font-medium">
                     <Link
                       href={`/invoice/${invoice.id}`}
-                      className="text-primary underline-offset-4 hover:underline focus:underline focus:outline-none"
+                      className="text-primary focus-visible:ring-ring rounded-sm underline-offset-4 hover:underline focus-visible:ring-2 focus-visible:outline-none"
                       aria-label={`견적서 ${invoice.invoiceNumber} 상세 보기`}
                     >
                       {invoice.invoiceNumber}
@@ -73,10 +102,12 @@ export function InvoiceList({ invoices }: InvoiceListProps) {
                   <TableCell className="text-muted-foreground">
                     {invoice.clientName}
                   </TableCell>
+                  {/* 금액: tabular-nums로 자릿수 정렬 */}
                   <TableCell className="text-right tabular-nums">
                     {formatCurrency(invoice.total)}
                   </TableCell>
-                  <TableCell className="text-muted-foreground">
+                  {/* 작성일: tabular-nums로 날짜 정렬 */}
+                  <TableCell className="text-muted-foreground tabular-nums">
                     {formatDate(invoice.createdAt)}
                   </TableCell>
                   <TableCell>
@@ -95,27 +126,28 @@ export function InvoiceList({ invoices }: InvoiceListProps) {
 
       {/* ─── 모바일: 카드 목록 (md 미만) ─── */}
       <div
-        className="block space-y-3 md:hidden"
+        className="block space-y-4 md:hidden"
         role="list"
         aria-label="견적서 목록"
       >
         {invoices.map(invoice => (
           <div key={invoice.id} role="listitem">
+            {/* 카드: hover 그림자 전환, 내부 패딩 초기화 */}
             <Card className="overflow-hidden py-0 transition-shadow hover:shadow-md">
               {/* 카드 상단: 링크 영역 (견적 정보) */}
               <Link
                 href={`/invoice/${invoice.id}`}
-                className="focus-visible:ring-ring block focus:outline-none focus-visible:ring-2 focus-visible:ring-offset-2"
+                className="focus-visible:ring-ring block rounded-t-xl focus-visible:ring-2 focus-visible:outline-none focus-visible:ring-inset"
                 aria-label={`견적서 ${invoice.invoiceNumber} 상세 보기`}
               >
-                <CardContent className="p-4">
+                <CardContent className="p-5">
                   <div className="flex items-start justify-between gap-3">
                     <div className="min-w-0 flex-1 space-y-1.5">
-                      {/* 견적번호 */}
+                      {/* 견적번호: 최상위 위계 */}
                       <p className="text-foreground truncate font-semibold">
                         {invoice.invoiceNumber}
                       </p>
-                      {/* 클라이언트명 */}
+                      {/* 클라이언트명: 보조 정보 */}
                       <p className="text-muted-foreground truncate text-sm">
                         {invoice.clientName}
                       </p>
@@ -123,12 +155,12 @@ export function InvoiceList({ invoices }: InvoiceListProps) {
                     <StatusBadge status={invoice.status} className="shrink-0" />
                   </div>
 
-                  {/* 금액 및 작성일 */}
-                  <div className="mt-3 flex items-center justify-between text-sm">
+                  {/* 금액 및 작성일: 하단 보조 정보 행 */}
+                  <div className="mt-4 flex items-center justify-between text-sm">
                     <span className="text-foreground font-medium tabular-nums">
                       {formatCurrency(invoice.total)}
                     </span>
-                    <span className="text-muted-foreground">
+                    <span className="text-muted-foreground tabular-nums">
                       {formatDate(invoice.createdAt)}
                     </span>
                   </div>
@@ -136,7 +168,7 @@ export function InvoiceList({ invoices }: InvoiceListProps) {
               </Link>
 
               {/* 카드 하단: 액션 영역 (링크 영역과 분리) */}
-              <div className="border-t px-4 py-2">
+              <div className="border-t px-5 py-2">
                 <InvoiceRowActions invoiceId={invoice.id} />
               </div>
             </Card>

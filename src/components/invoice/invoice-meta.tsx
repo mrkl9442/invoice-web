@@ -48,7 +48,7 @@ export function InvoiceMeta({ invoice }: InvoiceMetaProps) {
             {expired && (
               <Badge
                 variant="destructive"
-                className="text-[10px]"
+                className="text-xs"
                 aria-label="유효기간 만료됨"
               >
                 만료됨

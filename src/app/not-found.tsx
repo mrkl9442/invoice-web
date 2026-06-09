@@ -1,3 +1,4 @@
+import { Container } from '@/components/layout/container'
 import { ErrorState } from '@/components/invoice/error-state'
 
 /**
@@ -6,13 +7,15 @@ import { ErrorState } from '@/components/invoice/error-state'
  */
 export default function NotFound() {
   return (
-    <main className="flex min-h-screen items-center justify-center">
-      <ErrorState
-        title="견적서를 찾을 수 없습니다"
-        description="유효하지 않은 링크이거나 만료된 견적서입니다. 주소를 다시 확인해 주세요."
-        code="404"
-        showHomeLink
-      />
+    <main className="flex min-h-[70vh] items-center justify-center">
+      <Container size="md">
+        <ErrorState
+          title="견적서를 찾을 수 없습니다"
+          description="요청하신 견적서가 존재하지 않습니다. 링크를 다시 확인하거나 담당자에게 문의해 주세요."
+          code="404"
+          showHomeLink
+        />
+      </Container>
     </main>
   )
 }
