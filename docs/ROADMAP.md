@@ -247,6 +247,17 @@ Notion API 연동, 데이터 파싱/변환, 금액 계산(품목 금액 합계 =
   - ✅ `aria-label`, 키보드 포커스/엔터 동작, 이벤트 전파 차단
   - ✅ `navigator.clipboard` → `execCommand` 폴백 처리
 
+- **Task 015: 관리자 로그인 인증 시스템 구현** ✅ - 완료
+  - ✅ `/login` 로그인 페이지 추가 — `(auth)` 라우트 그룹, 비밀번호 입력 폼 + 에러 메시지
+  - ✅ HMAC-SHA256 서명 기반 HTTP-only 쿠키 세션 발급/검증/삭제 (`src/lib/auth/session.ts`)
+  - ✅ Server Action으로 비밀번호 검증 후 세션 쿠키 설정 및 `/invoices` 리다이렉트
+  - ✅ `middleware.ts`로 `/invoices` 경로 보호 — 미인증 시 `/login` 리다이렉트 (Web Crypto API, Edge Runtime 호환)
+  - ✅ 인증 상태에서 `/login` 직접 접근 시 `/invoices` 자동 리다이렉트
+  - ✅ `AdminSidebar` 로그아웃 버튼 추가 — 클릭 시 세션 삭제 후 `/login` 이동
+  - ✅ `/invoice/[id]` 공개 상세 페이지는 인증 없이 접근 가능 (미들웨어 보호 제외)
+  - ✅ `ADMIN_PASSWORD`, `SESSION_SECRET` 환경변수 추가
+  - ✅ `npm run build` 통과 (경고 없음)
+
 ## 의존성 및 우선순위 요약
 
 - **Phase 1 → Phase 2**: 타입(Task 002)이 더미 데이터/UI(Task 003-005)의 기반
@@ -255,6 +266,7 @@ Notion API 연동, 데이터 파싱/변환, 금액 계산(품목 금액 합계 =
 - **Task 008(PDF), 009(링크 복사)**는 상세 페이지 UI(Task 004)에만 의존하여 병렬 개발 가능
 - **Task 010(오류 처리)**는 Notion 연동(Task 006, 007) 완료 후 통합
 - **Phase 5 (고도화)**: 구조 우선 원칙에 따라 관리자 레이아웃 골격(Task 013)을 먼저 완성한 뒤, 그 위에서 링크 복사 통합·UX 개선(Task 014)을 진행. Task 014는 Task 009(복사 로직)와 Task 013(관리자 레이아웃)에 의존
+- **Task 015(관리자 인증)**는 Task 013(관리자 레이아웃) 완료 후 독립적으로 추가. 외부 패키지 없이 Web Crypto API + HTTP-only 쿠키로 구현
 
 ## 상태 범례
 
