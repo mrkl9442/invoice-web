@@ -41,6 +41,11 @@ const serverEnvSchema = z.object({
   SUPPLIER_ADDRESS: z.string().optional(),
   SUPPLIER_CONTACT_NAME: z.string().optional(),
   SUPPLIER_CONTACT_EMAIL: z.string().optional(),
+  ADMIN_PASSWORD: z.string().min(1, '관리자 비밀번호가 필요합니다').optional(),
+  SESSION_SECRET: z
+    .string()
+    .min(16, '세션 시크릿은 16자 이상이어야 합니다')
+    .optional(),
 })
 
 /**
@@ -65,6 +70,8 @@ export const serverEnv = serverEnvSchema.parse({
   SUPPLIER_ADDRESS: process.env.SUPPLIER_ADDRESS,
   SUPPLIER_CONTACT_NAME: process.env.SUPPLIER_CONTACT_NAME,
   SUPPLIER_CONTACT_EMAIL: process.env.SUPPLIER_CONTACT_EMAIL,
+  ADMIN_PASSWORD: process.env.ADMIN_PASSWORD,
+  SESSION_SECRET: process.env.SESSION_SECRET,
 })
 
 export const clientEnv = clientEnvSchema.parse({
