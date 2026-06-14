@@ -8,7 +8,6 @@ import { clientEnv } from '@/lib/env'
 // 목록 페이지는 상세 페이지보다 변경 빈도가 낮으므로 5분(300초) 캐싱
 export const revalidate = 300
 
-/** 사이트 베이스 URL (OG url 조합용) */
 const baseUrl = clientEnv.NEXT_PUBLIC_BASE_URL ?? 'https://invoice.example.com'
 
 export const metadata: Metadata = {

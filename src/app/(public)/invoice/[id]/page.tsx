@@ -29,7 +29,6 @@ export async function generateMetadata({
 }: InvoicePageProps): Promise<Metadata> {
   const { id } = await params
 
-  /** 사이트 베이스 URL (OG url 조합용) */
   const baseUrl =
     clientEnv.NEXT_PUBLIC_BASE_URL ?? 'https://invoice.example.com'
 
@@ -49,7 +48,6 @@ export async function generateMetadata({
       },
     }
   } catch {
-    // 조회 실패 시 기본 메타데이터 (본문에서 notFound/error 분기 처리)
     return {
       title: '견적서를 찾을 수 없습니다',
     }
